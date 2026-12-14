@@ -66,6 +66,7 @@ ul{list-style:none;margin:0;padding:0}
 .deal{border-color:var(--coral);color:light-dark(#8a2a20,#ffb0a6)}
 .more{margin:14px 16px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
 .detail{padding:22px max(3vw,16px) 60px}
+@media(min-width:861px){.detail{position:sticky;top:0;max-height:100vh;overflow-y:auto;overscroll-behavior:contain}}
 .empty{color:var(--mute);padding:40px 0}
 .dh h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
 .dh .who{color:var(--mute);margin-top:6px}
@@ -384,6 +385,10 @@ async function gen(){
 }
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy failed, select the text instead')}}
 function render(full){drawTop();if(full){view==='conversations'?convTools():leadTools()}view==='conversations'?convList():leadList();view==='conversations'?convDetail():leadDetail()}
+let listY=0;
+function pick(id,draw){sel=id;document.querySelectorAll('.item').forEach(x=>x.setAttribute('aria-current',(x.dataset.c||x.dataset.l)===id));
+ if(window.innerWidth<=860){listY=window.scrollY;document.body.classList.add('open');draw();window.scrollTo(0,0)}
+ else{draw();$('detail').scrollTop=0}}
 function setView(v,keepSel){view=v;if(!keepSel)sel=null;document.body.classList.remove('open');
  if(!keepSel&&v==='conversations'&&window.innerWidth>860){const f=C.filter(c=>moveOf(c)==='you').sort((a,b)=>urg(a)-urg(b)||prO[a.pri]-prO[b.pri]);if(f[0])sel=f[0].id}
  render(true)}
@@ -412,10 +417,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.open){pending=b.dataset.open;sel=b.dataset.open;if(location.hash==='#conversations'){e.preventDefault();setView('conversations',true)}return}
  if(b.dataset.move){cf.move=b.dataset.move;render(true);return}
  if(b.dataset.ls){lf.stage=b.dataset.ls;shown=80;render(true);return}
- if(b.dataset.c){sel=b.dataset.c;document.body.classList.add('open');convList();convDetail();window.scrollTo({top:0});return}
- if(b.dataset.l){sel=b.dataset.l;document.body.classList.add('open');leadList();leadDetail();window.scrollTo({top:0});return}
+ if(b.dataset.c){pick(b.dataset.c,convDetail);return}
+ if(b.dataset.l){pick(b.dataset.l,leadDetail);return}
  if(b.id==='more'){shown+=80;leadList();return}
- if(b.id==='back'){document.body.classList.remove('open');sel=null;render(false);return}
+ if(b.id==='back'){document.body.classList.remove('open');sel=null;view==='conversations'?convList():leadList();requestAnimationFrame(()=>window.scrollTo(0,listY));return}
  const c=convOf(sel),now=new Date();const stamp=today()+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
  if(b.id==='replied'){const log=[...(state[sel]?.log||[]),{at:stamp,who:'us',ch:'Email',text:'Replied (marked on the desk).'}];save(sel,{move:'them',lastAt:stamp,lastFrom:'us',log,next:'Wait for their reply'});toast('Moved to their move');render(true);return}
  if(b.id==='theyReplied'){const log=[...(state[sel]?.log||[]),{at:stamp,who:'them',ch:'Email',text:'They replied (marked on the desk). Check the inbox for details.'}];save(sel,{move:'you',lastAt:stamp,lastFrom:'them',log,next:'Read and answer their reply'});toast('Moved to your move');render(true);return}
