@@ -115,6 +115,7 @@ pre.draft{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:var(--s
 .pipe .dk{color:#1a0c0a}
 .pipe button[aria-pressed=true]{box-shadow:inset 0 -5px 0 var(--ink)}
 .back{display:none}
+.topsc{background:var(--coralInk);color:#fff;border-color:var(--coralInk);gap:8px;align-self:center}
 #gate{position:fixed;inset:0;background:var(--coral);color:var(--coralInk);display:grid;place-items:center;z-index:50;padding:16px}
 #gate form{width:min(420px,100%)}
 #gate h1{font-size:clamp(40px,8vw,64px);font-weight:800}
@@ -152,6 +153,7 @@ pre.draft{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:var(--s
  <div class="row">
   <div><h1>Lead desk</h1><div class="sub" id="sub">Hatkeyy Studio · loading…</div></div>
   <div class="figs" id="figs"></div>
+  <a class="btn topsc" href="https://claude.ai/new" target="_blank" rel="noopener" data-sc="auto" title="Copies everything about what you have open, then opens a new Claude chat"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Send to Claude</a>
  </div>
  <nav class="tabs" aria-label="Views">
   <a href="#conversations" id="tC">Conversations <em id="tCn">–</em></a>
@@ -238,7 +240,7 @@ function convTools(){
  <select id="cInbox" aria-label="Channel"><option value="">Any channel</option><option value="hello@">hello@ inbox</option><option value="sarthak@">sarthak@ inbox</option><option value="LinkedIn">LinkedIn</option></select>
  <select id="cDeal" aria-label="Deal stage"><option value="">Any deal stage</option>${DEAL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
  <input id="cQ" class="wide" type="search" placeholder="Search name, company, message" aria-label="Search conversations">
- <div class="count" id="count"></div><div class="scrow">${SC('list','Send this list to Claude')}</div>`;
+ <div class="count" id="count"></div>`;
  $('cSort').value=cf.sort;$('cPri').value=cf.pri;$('cInbox').value=cf.inbox;$('cDeal').value=cf.deal;$('cQ').value=cf.q;
  $('pipeWrap').innerHTML='';
 }
@@ -266,7 +268,7 @@ function convDetail(){
  const c=convOf(sel);if(!c){$('detail').innerHTML='<p class="empty">Pick a conversation to see the thread and write a reply.</p>';return}
  const l=L.find(x=>x.id===c.id),st=state[c.id]||{},d=dealOf(c),m=moveOf(c);
  const msgs=[...c.msgs,...(st.log||[])].sort((a,b)=>a.at.localeCompare(b.at));
- $('detail').innerHTML=`<button class="btn back" id="back">← Conversations</button><div style="float:right">${SC('conv')}</div>
+ $('detail').innerHTML=`<button class="btn back" id="back">← Conversations</button>
  <div class="dh"><h2>${esc(c.name)}</h2><div class="who">${esc(c.who)}</div>
  <div class="chips"><span class="chip"><b>${esc(MOVES[m])}</b></span>${dueChip(c)}<span class="chip ${c.pri==='High'?'pH':''}">${esc(c.pri)} priority</span><span class="chip">${esc(c.inbox)}</span>${l?`<span class="chip"><i style="background:${SN[stOf(l)]?.c}"></i>Pipeline: ${esc(SN[stOf(l)]?.n)}</span><span class="chip">#${esc(c.id)}</span>`:'<span class="chip">Not in tracker</span>'}</div></div>
  ${ladder(d)}
@@ -279,7 +281,7 @@ function convDetail(){
   <input type="date" id="dueIn" aria-label="Due date" value="${esc(dueOf(c)||'')}" class="btn" style="font-weight:400">
   ${Object.keys(st).some(k=>['move','deal','due','lastAt','next','log'].includes(k))?'<button class="btn" id="undoC">Reset changes</button>':''}
  </div>
- <section><div class="shd"><h3>Conversation</h3>${SC('thread')}</div><div class="thread">${msgs.map(x=>`<div class="msg ${x.who}"><small>${x.who==='them'?'Them':x.who==='us'?'Hatkeyy':''} · ${esc(x.ch)} · ${esc(fmt(x.at))}</small>${esc(x.text)}</div>`).join('')}</div></section>
+ <section><div class="shd"><h3>Conversation</h3></div><div class="thread">${msgs.map(x=>`<div class="msg ${x.who}"><small>${x.who==='them'?'Them':x.who==='us'?'Hatkeyy':''} · ${esc(x.ch)} · ${esc(fmt(x.at))}</small>${esc(x.text)}</div>`).join('')}</div></section>
  ${composer(st.reply,c.inbox==='sarthak@'?'sarthak@hatkeyy.com':'hello@hatkeyy.com')}
  <div class="grid">${c.email?`<div class="f"><small>Email</small><div>${esc(c.email)}</div><div class="act" style="margin:8px 0 0"><button class="btn" data-copy="${esc(c.email)}">Copy address</button></div></div>`:''}
   ${l?`<div class="f"><small>What they need</small><div>${esc(l.need)}</div></div><div class="f"><small>Found</small><div>${esc(l.found)} · ${esc(l.via)}</div>${/^https:\/\//.test(l.prof)?`<a href="${esc(l.prof)}" target="_blank" rel="noopener">LinkedIn profile</a>`:''}</div>`:''}</div>
@@ -292,7 +294,7 @@ function leadTools(){
  $('tools').innerHTML=`<select id="lStage" aria-label="Pipeline stage"><option value="all">All stages</option>${STAGES.map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</select>
  <select id="lPri" aria-label="Priority"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option></select>
  <select id="lDeal" class="wide" aria-label="Deal stage"><option value="">Any deal stage</option>${DEAL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
- <input id="lQ" class="wide" type="search" placeholder="Search name, need, email" aria-label="Search leads"><div class="count" id="count"></div><div class="scrow">${SC('list','Send this list to Claude')}</div>`;
+ <input id="lQ" class="wide" type="search" placeholder="Search name, need, email" aria-label="Search leads"><div class="count" id="count"></div>`;
  $('lStage').value=lf.stage;$('lPri').value=lf.pri;$('lDeal').value=lf.deal;$('lQ').value=lf.q;
  const cnt={};for(const l of L){const s=stOf(l);cnt[s]=(cnt[s]||0)+1}
  $('pipeWrap').innerHTML=`<div class="pipe" aria-label="Pipeline">${STAGES.map(s=>cnt[s.k]?`<button style="flex:${Math.max(cnt[s.k],L.length*.04)};background:${s.c}" class="${s.dk?'dk':''}" data-ls="${s.k}" aria-pressed="${lf.stage===s.k}" title="${s.n}: ${cnt[s.k]}">${cnt[s.k]}</button>`:'').join('')}</div>`;
@@ -310,7 +312,7 @@ function leadList(){
 function leadDetail(){
  const l=L.find(x=>x.id===sel);if(!l){$('detail').innerHTML='<p class="empty">Pick a lead.</p>';return}
  const s=stOf(l),st=state[l.id]||{},d=leadDeal(l),c=convOf(l.id),em=[...new Set(((l.contact||'')+' '+(l.notes||'')).match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[])].filter(e=>!/hatkeyy\.com$/i.test(e));
- $('detail').innerHTML=`<button class="btn back" id="back">← All leads</button><div style="float:right">${SC('lead')}</div>
+ $('detail').innerHTML=`<button class="btn back" id="back">← All leads</button>
  <div class="dh"><h2>${esc(l.lead)}</h2><div class="chips"><span class="chip"><i style="background:${SN[s]?.c}"></i>${esc(SN[s]?.n)}</span><span class="chip deal">${esc(DEAL[d])}</span><span class="chip ${l.pri==='High'?'pH':''}">${esc(l.pri||'–')} priority</span><span class="chip">#${esc(l.id)}</span><span class="chip">Tracker: ${esc(l.status)}</span></div></div>
  ${ladder(d)}
  ${c?`<div class="todo"><b>In conversation: ${esc(nextOf(c))}</b><p><a href="#conversations" data-open="${esc(c.id)}">Open the conversation</a></p></div>`:(l.todo||l.ctx)?`<div class="todo">${l.todo?`<b>${esc(l.todo)}</b>`:''}${l.ctx?`<p>${esc(l.ctx)}</p>`:''}</div>`:''}
@@ -322,23 +324,24 @@ function leadDetail(){
   <select id="ldeal" aria-label="Deal stage">${DEAL.map((x,i)=>`<option value="${i}" ${i===d?'selected':''}>Deal: ${x}</option>`).join('')}</select>
   ${st.stage||st.deal!=null?'<button class="btn" id="undoL">Reset changes</button>':''}</div>
  ${composer(st.reply,/sarthak@/.test((l.via||'')+(l.notes||'').slice(-400))?'sarthak@hatkeyy.com':'hello@hatkeyy.com')}
- <section><div class="shd"><h3>History</h3>${SC('lead')}</div><div class="tl">${(l.notes||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')||'<p>No notes.</p>'}</div>
+ <section><div class="shd"><h3>History</h3></div><div class="tl">${(l.notes||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')||'<p>No notes.</p>'}</div>
  ${l.draft?`<details><summary>Our first message (as drafted)</summary><pre class="draft">${esc(l.draft)}</pre></details>`:''}</section>${noteBox(st.note)}`;
  syncGm();
 }
 // --- shared pieces
-function composer(r,from){r=r||{};return `<section><div class="shd"><h3>Write a reply with Claude</h3>${SC('draft','Send draft to Claude')}</div><div class="comp">
+function composer(r,from){r=r||{};return `<section><div class="shd"><h3>Write a reply with Claude</h3></div><div class="comp">
  <div class="kinds" id="kinds">${KINDS.map(k=>`<button data-k="${k.k}" aria-pressed="${kind===k.k}">${k.n}</button>`).join('')}</div>
  <div class="row2"><div><label for="from">Send from</label><select id="from"><option ${(r.from||from)==='hello@hatkeyy.com'?'selected':''}>hello@hatkeyy.com</option><option ${(r.from||from)==='sarthak@hatkeyy.com'?'selected':''}>sarthak@hatkeyy.com</option></select></div>
  <div><label for="ask">Anything to add (optional)</label><input id="ask" placeholder="e.g. offer a 2-week pilot, under 80 words"></div></div>
- <div class="act" style="margin:12px 0 0">${SC('write','Write it in Claude')}</div>
- <div class="status" id="gst">Copies a ready-made prompt with the full thread. Paste it in Claude, then paste the email back here to keep it.</div>
+ <div class="act" style="margin:12px 0 0"><button class="btn cor" id="gen">${r.body?'Write another version':'Write with Claude'}</button></div>
+ <div class="status" id="gst"></div>
+ <div id="keybox" hidden><label for="ak">Anthropic API key (needed once on each device to write here; kept only in this browser, never uploaded)</label><div class="row2"><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-..."><button class="btn pri" id="akSave">Save key and write</button></div></div>
  <label for="subj">Subject</label><input id="subj" value="${esc(r.subject||'')}">
  <label for="body">Email</label><textarea id="body">${esc(r.body||'')}</textarea>
  <div class="act" style="margin:12px 0 0"><button class="btn pri" id="cpB">Copy email</button><button class="btn" id="cpS">Copy subject</button><a class="btn" id="gm" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/">Open Gmail</a></div>
  </div></section>`}
 const SC=(scope,label)=>`<a class="btn sc" href="https://claude.ai/new" target="_blank" rel="noopener" data-sc="${scope}" title="Copies the context, then opens a new Claude chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>${label||'Send to Claude'}</a>`;
-const noteBox=n=>`<section class="note"><div class="shd"><h3>Your note</h3>${SC('lead')}</div><textarea id="note" rows="3" placeholder="Anything to remember">${esc(n||'')}</textarea><div class="act"><button class="btn" id="saveNote">Save note</button></div></section>`;
+const noteBox=n=>`<section class="note"><div class="shd"><h3>Your note</h3></div><textarea id="note" rows="3" placeholder="Anything to remember">${esc(n||'')}</textarea><div class="act"><button class="btn" id="saveNote">Save note</button></div></section>`;
 function syncGm(){const g=$('gm'),f=$('from');if(g&&f){g.href='https://mail.google.com/mail/u/?authuser='+encodeURIComponent(f.value)+'#inbox';g.textContent='Open Gmail ('+f.value.split('@')[0]+'@)'}}
 async function save(id,patch){
  const cur={...(state[id]||{}),...patch,at:new Date().toISOString()};
@@ -380,7 +383,8 @@ async function gen(){
   $('subj').value=o.subject||'';$('body').value=o.body;
   await save(sel,{reply:{subject:$('subj').value,body:$('body').value,from,kind}});
   $('gst').textContent='Draft ready. Edit it, copy it, and send from '+from+'.';$('gen').textContent='Write another version';
- }catch(e){$('gst').textContent=e?.code==='not_granted'?'Claude replies were not allowed for this page.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t write a reply: '+(e?.message||'error')}
+ }catch(e){if(e?.code==='no_key'||e?.code==='bad_key'){$('keybox').hidden=false;$('gst').textContent=e.code==='bad_key'?'That API key was refused. Check it and save again.':'Add your Anthropic API key once to write here.';$('ak').focus();return}
+ $('gst').textContent=e?.code==='not_granted'?'Claude replies were not allowed for this page.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t write a reply: '+(e?.message||'error')}
  finally{$('gen').disabled=false}
 }
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy failed, select the text instead')}}
@@ -397,6 +401,7 @@ let pending=null;
 function convFiltered(){const q=cf.q.toLowerCase();return C.filter(c=>(cf.move==='all'||moveOf(c)===cf.move)&&(!cf.pri||c.pri===cf.pri)&&(!cf.inbox||c.inbox===cf.inbox)&&(cf.deal===''||String(dealOf(c))===cf.deal)&&(!q||(c.name+' '+c.who+' '+c.next+' '+c.msgs.map(m=>m.text).join(' ')).toLowerCase().includes(q))).sort((a,b)=>urg(a)-urg(b)||prO[a.pri]-prO[b.pri])}
 function leadFiltered(){const q=lf.q.toLowerCase();return L.filter(l=>(lf.stage==='all'||stOf(l)===lf.stage)&&(!lf.pri||l.pri===lf.pri)&&(lf.deal===''||String(leadDeal(l))===lf.deal)&&(!q||(l.lead+' '+l.need+' '+l.contact+' '+l.id).toLowerCase().includes(q)))}
 function scText(scope){
+ if(scope==='auto')scope=sel?'draft':'list';
  const head=`I'm Sarthak Raut, founder of Hatkeyy Studio. I'm working from my lead desk and need help with something more complex. Here is the context. My request is at the end.\n\nBRAND AND RULES\n${BRAND}\n\nToday: ${today()}\n\n`;
  let body='';
  if(scope==='list'){
@@ -430,6 +435,7 @@ document.addEventListener('click',e=>{
  if(b.id==='undoL'){resetKeys(sel,['stage','deal']).then(()=>{toast('Changes reset');render(true)});return}
  if(b.dataset.k){kind=b.dataset.k;document.querySelectorAll('#kinds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===kind));return}
  if(b.id==='gen'){gen();return}
+ if(b.id==='akSave'){const k=$('ak').value.trim();if(!k)return;try{localStorage.setItem('hk-ak',k)}catch(x){toast('Couldn\'t save the key in this browser');return}$('keybox').hidden=true;gen();return}
  if(b.id==='cpB'){copy($('body').value,'Email copied');save(sel,{reply:{subject:$('subj').value,body:$('body').value,from:$('from').value,kind}});return}
  if(b.id==='cpS'){copy($('subj').value,'Subject copied');return}
  if(b.dataset.copy){copy(b.dataset.copy,'Address copied');return}
@@ -446,6 +452,11 @@ document.addEventListener('change',e=>{const t=e.target,id=t.id;
 });
 document.addEventListener('input',e=>{if(e.target.id==='body'||e.target.id==='subj'){clearTimeout(window.__dt);window.__dt=setTimeout(()=>sel&&save(sel,{reply:{subject:$('subj').value,body:$('body').value,from:$('from').value,kind}}),600)}if(e.target.id==='cQ'){cf.q=e.target.value;convList()}if(e.target.id==='lQ'){lf.q=e.target.value;shown=80;leadList()}});
 try{state=JSON.parse(localStorage.getItem('hk-desk')||'{}')||{}}catch(e){state={}}
+const apiKey=()=>{try{return localStorage.getItem('hk-ak')||''}catch(e){return''}};
+sample=async(prompt)=>{const key=apiKey();if(!key)throw{code:'no_key'};
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1600,messages:[{role:'user',content:prompt}]})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'bad_key':r.status===429?'rate_limited':'api',message:j?.error?.message||('HTTP '+r.status)};
+ return{text:(j.content||[]).map(c=>c.text||'').join('')}};
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function unlock(pw){
  const raw=(await (await fetch('data.enc',{cache:'no-store'})).text()).trim().split('.');
