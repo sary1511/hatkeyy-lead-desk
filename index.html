@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatkeyy lead desk</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A lead desk for a brand and growth studio with two tabs: ongoing conversations sorted by whose move it is, due dates and priority, and a pipeline of every lead with its stage. Open a conversation to see the thread as chat bubbles, the deal stage and the next action, then have Claude write the reply in the studio's voice to copy into email. Coral and black CRM inbox look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141212);--ink:light-dark(#121010,#f3efed);--mute:light-dark(#5d5754,#b3aaa6);
+--line:light-dark(#e6e1de,#2d2826);--soft:light-dark(#f6f3f1,#1d1a19);--them:light-dark(#f1ecea,#262120);--us:light-dark(#121010,#f3efed);--usInk:light-dark(#ffffff,#121010);
+--coral:#f2776a;--coralInk:#1a0c0a;--yel:#ffe14d;--red:#d7261e;
+--s-needs:#d7261e;--s-call:#f2776a;--s-followup:#e0a400;--s-waiting:#7c8a96;--s-quiet:#b8aca6;--s-lapsed:#d9d2ce;--s-closed:#3c3634}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+.top{background:var(--coral);color:var(--coralInk);padding:18px max(4vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;justify-content:space-between;max-width:1400px;margin:auto}
+.top h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+.top .sub{font-size:14px;margin-top:6px}
+.figs{display:flex;gap:22px;flex-wrap:wrap}
+.fig b{display:block;font:800 clamp(38px,6vw,60px)/1 Archivo,sans-serif}
+.fig span{font-size:14px;font-weight:600}
+.fig.alarm b{color:#fff;-webkit-text-stroke:0}
+.tabs{max-width:1400px;margin:16px auto 0;display:flex;gap:4px}
+.tabs a{text-decoration:none;padding:12px 18px;border-radius:8px 8px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:not([aria-current=page]):hover{background:#ffffff33}
+.tabs em{font-style:normal;font-size:13px;background:var(--coralInk);color:#fff;border-radius:99px;padding:0 8px}
+.tabs a[aria-current=page] em{background:var(--red)}
+main{max-width:1400px;margin:auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);min-height:60%}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.tools{position:sticky;top:0;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;z-index:2}
+.tools input,.tools select{height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px;width:100%}
+.tools .wide{grid-column:1/-1}
+.seg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{grid-column:1/-1;font-size:13px;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+.gh{padding:14px 16px 6px;font:800 15px/1.2 Archivo,sans-serif;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--soft)}
+.gh span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px 12px 12px;border-left:4px solid transparent}
+.item:hover{background:var(--soft)}
+.item[aria-current=true]{background:var(--soft);border-left-color:var(--ink)}
+.item .l1{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.item .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .dt{font-size:13px;color:var(--mute);flex:none}
+.item .td{font-size:14px;margin-top:2px}
+.item .td b{font-weight:600}
+.item .mt{font-size:13px;color:var(--mute);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;border-radius:99px;padding:1px 9px;border:1px solid var(--line);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%}
+.pH{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.due{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.today{background:var(--yel);color:#1a1400;border-color:var(--yel);font-weight:600}
+.deal{border-color:var(--coral);color:light-dark(#8a2a20,#ffb0a6)}
+.more{margin:14px 16px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.detail{padding:22px max(3vw,16px) 60px}
+.empty{color:var(--mute);padding:40px 0}
+.dh h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+.dh .who{color:var(--mute);margin-top:6px}
+.dh .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:18px 0 6px}
+.ladder div{font-size:12px;text-align:center;padding-top:8px;border-top:6px solid var(--line);color:var(--mute);line-height:1.2}
+.ladder div.on{border-color:var(--coral);color:var(--ink)}
+.ladder div.cur{border-color:var(--ink);color:var(--ink);font-weight:700}
+.ladder.lost div.cur{border-color:var(--s-closed)}
+.todo{margin:18px 0;background:var(--yel);color:#1a1400;padding:14px 16px;border-radius:6px}
+.todo b{display:block;font:800 19px/1.2 Archivo,sans-serif}
+.todo p{margin:6px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px;margin:18px 0}
+.f small{display:block;font-size:13px;color:var(--mute)}
+.f div{overflow-wrap:anywhere}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;text-decoration:none}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.cor{background:var(--coral);border-color:var(--coral);color:#1a0c0a}
+.btn:disabled{opacity:.5;cursor:default}
+section{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+section h3{font-size:20px;font-weight:800;margin-bottom:12px}
+.thread{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:min(560px,88%);padding:10px 14px;border-radius:14px;font-size:15px;overflow-wrap:anywhere}
+.msg small{display:block;font-size:12px;opacity:.75;margin-bottom:3px}
+.msg.them{background:var(--them);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.us{background:var(--us);color:var(--usInk);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.note{align-self:center;background:none;border:1px dashed var(--line);font-size:14px;color:var(--mute);text-align:center}
+.comp{background:var(--soft);border-radius:8px;padding:16px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.kinds button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.kinds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{font-size:13px;color:var(--mute);display:block;margin:10px 0 4px}
+.comp input,.comp textarea,.comp select,.note textarea,.act select{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);font-size:16px}
+.comp input,.comp textarea,.comp select,.note textarea{width:100%}
+.comp textarea{min-height:300px;line-height:1.5}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl p{margin:0 0 12px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+pre.draft{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:var(--soft);padding:14px;border-radius:6px;overflow-wrap:anywhere}
+.pipe{display:flex;height:40px;border-radius:6px;overflow:hidden;margin:12px 16px 0}
+.pipe button{border:0;padding:0 6px;font-size:13px;font-weight:700;color:#fff;overflow:hidden;min-width:0}
+.pipe .dk{color:#1a0c0a}
+.pipe button[aria-pressed=true]{box-shadow:inset 0 -5px 0 var(--ink)}
+.back{display:none}
+#gate{position:fixed;inset:0;background:var(--coral);color:var(--coralInk);display:grid;place-items:center;z-index:50;padding:16px}
+#gate form{width:min(420px,100%)}
+#gate h1{font-size:clamp(40px,8vw,64px);font-weight:800}
+#gate p{margin:10px 0 20px}
+#gate input{width:100%;height:52px;border:2px solid var(--coralInk);border-radius:8px;padding:0 14px;font-size:18px;background:#fff;color:#121010}
+#gate button{margin-top:12px;width:100%;height:52px;border:0;border-radius:8px;background:var(--coralInk);color:#fff;font-weight:700;font-size:17px}
+#gate .err{min-height:1.5em;margin-top:10px;font-weight:600}
+#gate label{color:var(--coralInk);font-size:14px;display:flex;gap:8px;align-items:center;margin-top:12px}
+#gate label input{width:auto;height:auto}
+.sc{border-color:var(--coral);background:var(--bg);gap:8px}
+.sc svg{width:18px;height:18px}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.shd h3{margin:0}
+.scrow{grid-column:1/-1;display:flex;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .list{border-right:0}
+ body.open .list{display:none}
+ body:not(.open) .detail{display:none}
+ .back{display:inline-flex;margin-bottom:12px}
+ .row2{grid-template-columns:minmax(0,1fr)}
+ .ladder div{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gf" autocomplete="on"><h1>Lead desk</h1><p>Hatkeyy Studio. Enter the password to unlock.</p>
+<input type="password" id="pw" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+<label><input type="checkbox" id="rem"> Keep me signed in on this device</label>
+<button type="submit" id="go">Unlock</button><div class="err" id="gerr" role="alert"></div></form></div>
+<header class="top">
+ <div class="row">
+  <div><h1>Lead desk</h1><div class="sub" id="sub">Hatkeyy Studio · loading…</div></div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <nav class="tabs" aria-label="Views">
+  <a href="#conversations" id="tC">Conversations <em id="tCn">–</em></a>
+  <a href="#leads" id="tL">All leads <em id="tLn">–</em></a>
+ </nav>
+</header>
+<main>
+ <div class="list">
+  <div class="tools" id="tools"></div>
+  <div id="pipeWrap"></div>
+  <ul id="items"></ul>
+ </div>
+ <div class="detail" id="detail"><p class="empty">Pick a conversation to see the thread and write a reply.</p></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const STAGES=[
+ {k:'needs',n:'Needs you',c:'var(--s-needs)'},{k:'call',n:'Your call',c:'var(--s-call)',dk:1},
+ {k:'followup',n:'Follow-up due',c:'var(--s-followup)',dk:1},{k:'waiting',n:'Waiting',c:'var(--s-waiting)'},
+ {k:'quiet',n:'Gone quiet',c:'var(--s-quiet)',dk:1},{k:'lapsed',n:'Lapsed drafts',c:'var(--s-lapsed)',dk:1},{k:'closed',n:'Closed',c:'var(--s-closed)'}];
+const SN=Object.fromEntries(STAGES.map(s=>[s.k,s]));
+const DEAL=['New','Pitched','Replied','In talks','Proposal sent','Won','Lost / closed'];
+const LADDER=[1,2,3,4,5];
+const MOVES={you:'Your move',them:'Their move',closed:'Closed'};
+const BRAND=`You write emails for Hatkeyy Studio (hatkeyy.com), a new 360 brand and growth agency in India run by founder Sarthak Raut.
+Services, priority first: websites, apps and e-commerce (Shopify, WooCommerce); branding, logo, packaging, design, print; social media content and management, reels, video. Secondary: performance marketing, SEO, content writing.
+Voice rules (strict): slightly humorous, human, fun and attention-grabbing, with a playful opening line specific to this lead (a pun or twist on their industry or ask). Bold and memorable, not corporate. NO EMOJIS anywhere. Plain text, short paragraphs, hyphen bullets only if useful.
+Honesty rules (strict): Hatkeyy is a young studio. Never invent clients, case studies, results, numbers, prices or credentials. If they ask for case studies we don't have, say so plainly and offer a concrete alternative (a free audit, a plan, a trial piece). Never promise a price or date that isn't in the context; leave a short placeholder like [price] instead.
+Sign off exactly:
+Sarthak Raut
+Founder, Hatkeyy Studio
+hatkeyy.com`;
+const KINDS=[
+ {k:'reply',n:'Reply to them',p:'Write the reply that moves this conversation forward, answering exactly what they last asked for.'},
+ {k:'followup',n:'Follow-up nudge',p:'Write one short follow-up (under 90 words) to someone who has not replied. Do not repeat earlier emails; add one new useful angle and a light, specific call to action.'},
+ {k:'deliver',n:'Cover note',p:'Write a short cover email for the deliverable the next action mentions (proposal, sample, teardown, recap). Summarise what is included in 3-5 bullets using only facts from the context, leaving [placeholders] for anything not known, and propose a next step.'},
+ {k:'close',n:'Close politely',p:'Write a short, warm, slightly funny note that closes the loop and leaves the door open. No pressure.'}];
+let L=[],C=[],state={},view='conversations',sel=null,kind='reply',db=null,sample=null,updated='';
+let cf={move:'you',sort:'urgent',pri:'',inbox:'',deal:'',q:''};
+let lf={stage:'needs',pri:'',deal:'',q:''},shown=80;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dOf=s=>{if(!s)return null;const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const days=s=>{const a=dOf(s);if(!a)return null;const b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
+const ago=s=>{const n=days(s);return n==null?'':n<=0?'today':n==1?'yesterday':n+' days ago'};
+const fmt=s=>{const a=dOf(s);if(!a)return'';const t=s.length>10?' '+s.slice(11,16):'';return a.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+t};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const prO={High:0,Medium:1,Low:2};
+// derived
+const moveOf=c=>state[c.id]?.move||c.move;
+const dealOf=c=>state[c.id]?.deal??c.deal;
+const dueOf=c=>state[c.id]?.due??c.due;
+const lastOf=c=>state[c.id]?.lastAt||c.lastAt;
+const lastFromOf=c=>state[c.id]?.lastFrom||c.lastFrom;
+const nextOf=c=>state[c.id]?.next||c.next;
+const stOf=l=>state[l.id]?.stage||l.stage;
+const convOf=id=>C.find(c=>c.id===id);
+function leadDeal(l){const c=convOf(l.id);if(c)return dealOf(c);const s=stOf(l);if(state[l.id]?.deal!=null)return state[l.id].deal;
+ if(s==='closed')return 6;if(l.status==='Drafted'||l.status==='Approved')return 0;if(l.status==='Replied')return 2;return 1}
+function urg(c){const m=moveOf(c);if(m==='closed')return 5;if(m==='them')return 4;const d=dueOf(c);if(d){const n=days(d);if(n>0)return 0;if(n===0)return 1}return 2}
+const UG=['Overdue','Due today','Waiting on you','','Waiting on them','Closed'];
+function dueChip(c){const d=dueOf(c);if(!d||moveOf(c)!=='you')return'';const n=days(d);
+ return n>0?`<span class="chip due">Overdue ${n} day${n>1?'s':''}</span>`:n===0?'<span class="chip today">Due today</span>':`<span class="chip">Due ${esc(fmt(d))}</span>`}
+function waitTxt(c){const n=days(lastOf(c));const lf=lastFromOf(c);
+ if(moveOf(c)==='closed')return'Closed';
+ if(lf==='them')return`They wrote ${n<=0?'today':n==1?'yesterday':n+' days ago'}`;
+ if(lf==='us')return`We wrote ${n<=0?'today':n==1?'yesterday':n+' days ago'}`;return`Last activity ${ago(lastOf(c))}`}
+// --- header
+function drawTop(){
+ const you=C.filter(c=>moveOf(c)==='you'),od=you.filter(c=>urg(c)<=1).length;
+ $('figs').innerHTML=`<div class="fig"><b>${you.length}</b><span>waiting on you</span></div><div class="fig"><b>${od}</b><span>overdue or due today</span></div><div class="fig"><b>${C.filter(c=>moveOf(c)==='them').length}</b><span>waiting on them</span></div>`;
+ $('tCn').textContent=you.length;$('tLn').textContent=L.length;
+ $('tC').setAttribute('aria-current',view==='conversations'?'page':'false');$('tL').setAttribute('aria-current',view==='leads'?'page':'false');
+}
+// --- conversations
+function convTools(){
+ const n=k=>C.filter(c=>k==='all'||moveOf(c)===k).length;
+ $('tools').innerHTML=`<div class="seg" role="group" aria-label="Whose move">${['you','them','closed','all'].map(k=>`<button data-move="${k}" aria-pressed="${cf.move===k}">${k==='all'?'All':MOVES[k]} ${n(k)}</button>`).join('')}</div>
+ <select id="cSort" aria-label="Sort"><option value="urgent">Sort: most urgent</option><option value="pri">Sort: priority</option><option value="latest">Sort: latest activity</option><option value="oldest">Sort: waiting longest</option><option value="deal">Sort: deal stage</option></select>
+ <select id="cPri" aria-label="Priority"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+ <select id="cInbox" aria-label="Channel"><option value="">Any channel</option><option value="hello@">hello@ inbox</option><option value="sarthak@">sarthak@ inbox</option><option value="LinkedIn">LinkedIn</option></select>
+ <select id="cDeal" aria-label="Deal stage"><option value="">Any deal stage</option>${DEAL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+ <input id="cQ" class="wide" type="search" placeholder="Search name, company, message" aria-label="Search conversations">
+ <div class="count" id="count"></div><div class="scrow">${SC('list','Send this list to Claude')}</div>`;
+ $('cSort').value=cf.sort;$('cPri').value=cf.pri;$('cInbox').value=cf.inbox;$('cDeal').value=cf.deal;$('cQ').value=cf.q;
+ $('pipeWrap').innerHTML='';
+}
+function convList(){
+ const q=cf.q.toLowerCase();
+ let f=C.filter(c=>(cf.move==='all'||moveOf(c)===cf.move)&&(!cf.pri||c.pri===cf.pri)&&(!cf.inbox||c.inbox===cf.inbox)&&(cf.deal===''||String(dealOf(c))===cf.deal)
+  &&(!q||(c.name+' '+c.who+' '+c.next+' '+c.msgs.map(m=>m.text).join(' ')).toLowerCase().includes(q)));
+ const by={urgent:(a,b)=>urg(a)-urg(b)||(prO[a.pri]-prO[b.pri])||lastOf(a).localeCompare(lastOf(b)),
+  pri:(a,b)=>(prO[a.pri]-prO[b.pri])||urg(a)-urg(b),latest:(a,b)=>lastOf(b).localeCompare(lastOf(a)),
+  oldest:(a,b)=>lastOf(a).localeCompare(lastOf(b)),deal:(a,b)=>dealOf(b)-dealOf(a)||urg(a)-urg(b)};
+ f.sort(by[cf.sort]);
+ $('count').textContent=`${f.length} conversation${f.length==1?'':'s'}`;
+ let g=-1,h='';
+ for(const c of f){
+  if(cf.sort==='urgent'){const u=urg(c),gi=u===3?2:u;if(gi!==g){g=gi;const cnt=f.filter(x=>{const v=urg(x);return(v===3?2:v)===gi}).length;h+=`<li class="gh">${UG[gi]}<span>${cnt}</span></li>`}}
+  const d=dealOf(c);
+  h+=`<li><button class="item" data-c="${esc(c.id)}" aria-current="${sel===c.id}"><div class="l1"><span class="nm">${esc(c.name)}</span><span class="dt">${esc(fmt(lastOf(c)))}</span></div>
+  <div class="td"><b>${esc(nextOf(c))}</b></div>
+  <div class="mt">${dueChip(c)}<span class="chip deal">${esc(c.dealLabel&&state[c.id]?.deal==null?c.dealLabel:DEAL[d])}</span><span class="chip ${c.pri==='High'?'pH':''}">${esc(c.pri)}</span><span>${esc(c.inbox)}</span><span>· ${esc(waitTxt(c))}</span></div></button></li>`;
+ }
+ $('items').innerHTML=h||`<li class="empty" style="padding:24px 16px">${cf.move==='you'?'Nothing waiting on you.':'No conversations here.'}</li>`;
+}
+function ladder(d){const lost=d===6;return `<div class="ladder${lost?' lost':''}" aria-label="Deal stage: ${DEAL[d]}">${[1,2,3,4,5,6].map(i=>`<div class="${i===d?'cur':(!lost&&i<d)?'on':''}">${DEAL[i]}</div>`).join('')}</div>`}
+function convDetail(){
+ const c=convOf(sel);if(!c){$('detail').innerHTML='<p class="empty">Pick a conversation to see the thread and write a reply.</p>';return}
+ const l=L.find(x=>x.id===c.id),st=state[c.id]||{},d=dealOf(c),m=moveOf(c);
+ const msgs=[...c.msgs,...(st.log||[])].sort((a,b)=>a.at.localeCompare(b.at));
+ $('detail').innerHTML=`<button class="btn back" id="back">← Conversations</button><div style="float:right">${SC('conv')}</div>
+ <div class="dh"><h2>${esc(c.name)}</h2><div class="who">${esc(c.who)}</div>
+ <div class="chips"><span class="chip"><b>${esc(MOVES[m])}</b></span>${dueChip(c)}<span class="chip ${c.pri==='High'?'pH':''}">${esc(c.pri)} priority</span><span class="chip">${esc(c.inbox)}</span>${l?`<span class="chip"><i style="background:${SN[stOf(l)]?.c}"></i>Pipeline: ${esc(SN[stOf(l)]?.n)}</span><span class="chip">#${esc(c.id)}</span>`:'<span class="chip">Not in tracker</span>'}</div></div>
+ ${ladder(d)}
+ <div class="todo"><b>${esc(nextOf(c))}</b><p>${esc(waitTxt(c))}.${c.why?' '+esc(c.why):''}</p>${st.note?`<p>Your note: ${esc(st.note)}</p>`:''}</div>
+ <div class="act">
+  ${m==='you'?'<button class="btn pri" id="replied">I replied, now their move</button>':''}
+  ${m==='them'?'<button class="btn pri" id="theyReplied">They replied, my move</button>':''}
+  ${m!=='closed'?'<button class="btn" id="closeC">Close</button>':'<button class="btn" id="reopen">Reopen</button>'}
+  <select id="dealSel" aria-label="Deal stage">${DEAL.map((x,i)=>`<option value="${i}" ${i===d?'selected':''}>Stage: ${x}</option>`).join('')}</select>
+  <input type="date" id="dueIn" aria-label="Due date" value="${esc(dueOf(c)||'')}" class="btn" style="font-weight:400">
+  ${Object.keys(st).some(k=>['move','deal','due','lastAt','next','log'].includes(k))?'<button class="btn" id="undoC">Reset changes</button>':''}
+ </div>
+ <section><div class="shd"><h3>Conversation</h3>${SC('thread')}</div><div class="thread">${msgs.map(x=>`<div class="msg ${x.who}"><small>${x.who==='them'?'Them':x.who==='us'?'Hatkeyy':''} · ${esc(x.ch)} · ${esc(fmt(x.at))}</small>${esc(x.text)}</div>`).join('')}</div></section>
+ ${composer(st.reply,c.inbox==='sarthak@'?'sarthak@hatkeyy.com':'hello@hatkeyy.com')}
+ <div class="grid">${c.email?`<div class="f"><small>Email</small><div>${esc(c.email)}</div><div class="act" style="margin:8px 0 0"><button class="btn" data-copy="${esc(c.email)}">Copy address</button></div></div>`:''}
+  ${l?`<div class="f"><small>What they need</small><div>${esc(l.need)}</div></div><div class="f"><small>Found</small><div>${esc(l.found)} · ${esc(l.via)}</div>${/^https:\/\//.test(l.prof)?`<a href="${esc(l.prof)}" target="_blank" rel="noopener">LinkedIn profile</a>`:''}</div>`:''}</div>
+ ${l?`<details><summary>Full tracker history</summary><div class="tl">${(l.notes||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}</div></details>`:''}
+ ${noteBox(st.note)}`;
+ syncGm();
+}
+// --- leads
+function leadTools(){
+ $('tools').innerHTML=`<select id="lStage" aria-label="Pipeline stage"><option value="all">All stages</option>${STAGES.map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</select>
+ <select id="lPri" aria-label="Priority"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+ <select id="lDeal" class="wide" aria-label="Deal stage"><option value="">Any deal stage</option>${DEAL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+ <input id="lQ" class="wide" type="search" placeholder="Search name, need, email" aria-label="Search leads"><div class="count" id="count"></div><div class="scrow">${SC('list','Send this list to Claude')}</div>`;
+ $('lStage').value=lf.stage;$('lPri').value=lf.pri;$('lDeal').value=lf.deal;$('lQ').value=lf.q;
+ const cnt={};for(const l of L){const s=stOf(l);cnt[s]=(cnt[s]||0)+1}
+ $('pipeWrap').innerHTML=`<div class="pipe" aria-label="Pipeline">${STAGES.map(s=>cnt[s.k]?`<button style="flex:${Math.max(cnt[s.k],L.length*.04)};background:${s.c}" class="${s.dk?'dk':''}" data-ls="${s.k}" aria-pressed="${lf.stage===s.k}" title="${s.n}: ${cnt[s.k]}">${cnt[s.k]}</button>`:'').join('')}</div>`;
+}
+function leadList(){
+ const q=lf.q.toLowerCase();
+ const f=L.filter(l=>(lf.stage==='all'||stOf(l)===lf.stage)&&(!lf.pri||l.pri===lf.pri)&&(lf.deal===''||String(leadDeal(l))===lf.deal)&&(!q||(l.lead+' '+l.need+' '+l.contact+' '+l.id).toLowerCase().includes(q)))
+  .sort((a,b)=>(prO[a.pri]??3)-(prO[b.pri]??3)||String(b.lastSent||b.found).localeCompare(String(a.lastSent||a.found)));
+ $('count').textContent=`${f.length} lead${f.length==1?'':'s'}`;
+ $('items').innerHTML=f.slice(0,shown).map(l=>{const s=stOf(l),d=leadDeal(l);
+  return `<li><button class="item" data-l="${esc(l.id)}" aria-current="${sel===l.id}"><div class="l1"><span class="nm">#${esc(l.id)} ${esc(l.lead)}</span><span class="dt">${esc(ago(l.lastSent||l.found))}</span></div><div class="td">${l.todo?`<b>${esc(l.todo)}</b>`:esc(l.need)}</div>
+  <div class="mt"><span class="chip"><i style="background:${SN[s]?.c}"></i>${esc(SN[s]?.n)}</span><span class="chip deal">${esc(DEAL[d])}</span><span class="chip ${l.pri==='High'?'pH':''}">${esc(l.pri||'–')}</span><span>${esc(l.via)}</span>${convOf(l.id)?'<span>· in conversation</span>':''}</div></button></li>`}).join('')
+  +(f.length>shown?`<li><button class="more" id="more">Show ${Math.min(80,f.length-shown)} more</button></li>`:'')+(!f.length?'<li class="empty" style="padding:24px 16px">No leads here.</li>':'');
+}
+function leadDetail(){
+ const l=L.find(x=>x.id===sel);if(!l){$('detail').innerHTML='<p class="empty">Pick a lead.</p>';return}
+ const s=stOf(l),st=state[l.id]||{},d=leadDeal(l),c=convOf(l.id),em=[...new Set(((l.contact||'')+' '+(l.notes||'')).match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[])].filter(e=>!/hatkeyy\.com$/i.test(e));
+ $('detail').innerHTML=`<button class="btn back" id="back">← All leads</button><div style="float:right">${SC('lead')}</div>
+ <div class="dh"><h2>${esc(l.lead)}</h2><div class="chips"><span class="chip"><i style="background:${SN[s]?.c}"></i>${esc(SN[s]?.n)}</span><span class="chip deal">${esc(DEAL[d])}</span><span class="chip ${l.pri==='High'?'pH':''}">${esc(l.pri||'–')} priority</span><span class="chip">#${esc(l.id)}</span><span class="chip">Tracker: ${esc(l.status)}</span></div></div>
+ ${ladder(d)}
+ ${c?`<div class="todo"><b>In conversation: ${esc(nextOf(c))}</b><p><a href="#conversations" data-open="${esc(c.id)}">Open the conversation</a></p></div>`:(l.todo||l.ctx)?`<div class="todo">${l.todo?`<b>${esc(l.todo)}</b>`:''}${l.ctx?`<p>${esc(l.ctx)}</p>`:''}</div>`:''}
+ <div class="grid"><div class="f"><small>What they need</small><div>${esc(l.need)}</div></div>
+  <div class="f"><small>Contact</small><div>${esc(l.contact)}</div>${em.length?`<div class="act" style="margin:8px 0 0">${em.map(e=>`<button class="btn" data-copy="${esc(e)}">Copy ${esc(e)}</button>`).join('')}</div>`:''}</div>
+  <div class="f"><small>Channel · fit</small><div>${esc(l.via)} · ${esc(l.fit)}</div></div>
+  <div class="f"><small>Found · last sent</small><div>${esc(l.found)}${l.lastSent?' · '+esc(l.lastSent):''}</div>${/^https:\/\//.test(l.prof)?`<a href="${esc(l.prof)}" target="_blank" rel="noopener">LinkedIn profile</a>`:''}</div></div>
+ <div class="act"><select id="mvsel" aria-label="Pipeline stage">${STAGES.map(x=>`<option value="${x.k}" ${x.k===s?'selected':''}>Pipeline: ${x.n}</option>`).join('')}</select>
+  <select id="ldeal" aria-label="Deal stage">${DEAL.map((x,i)=>`<option value="${i}" ${i===d?'selected':''}>Deal: ${x}</option>`).join('')}</select>
+  ${st.stage||st.deal!=null?'<button class="btn" id="undoL">Reset changes</button>':''}</div>
+ ${composer(st.reply,/sarthak@/.test((l.via||'')+(l.notes||'').slice(-400))?'sarthak@hatkeyy.com':'hello@hatkeyy.com')}
+ <section><div class="shd"><h3>History</h3>${SC('lead')}</div><div class="tl">${(l.notes||'').split('\n').filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')||'<p>No notes.</p>'}</div>
+ ${l.draft?`<details><summary>Our first message (as drafted)</summary><pre class="draft">${esc(l.draft)}</pre></details>`:''}</section>${noteBox(st.note)}`;
+ syncGm();
+}
+// --- shared pieces
+function composer(r,from){r=r||{};return `<section><div class="shd"><h3>Write a reply with Claude</h3>${SC('draft','Send draft to Claude')}</div><div class="comp">
+ <div class="kinds" id="kinds">${KINDS.map(k=>`<button data-k="${k.k}" aria-pressed="${kind===k.k}">${k.n}</button>`).join('')}</div>
+ <div class="row2"><div><label for="from">Send from</label><select id="from"><option ${(r.from||from)==='hello@hatkeyy.com'?'selected':''}>hello@hatkeyy.com</option><option ${(r.from||from)==='sarthak@hatkeyy.com'?'selected':''}>sarthak@hatkeyy.com</option></select></div>
+ <div><label for="ask">Anything to add (optional)</label><input id="ask" placeholder="e.g. offer a 2-week pilot, under 80 words"></div></div>
+ <div class="act" style="margin:12px 0 0">${SC('write','Write it in Claude')}</div>
+ <div class="status" id="gst">Copies a ready-made prompt with the full thread. Paste it in Claude, then paste the email back here to keep it.</div>
+ <label for="subj">Subject</label><input id="subj" value="${esc(r.subject||'')}">
+ <label for="body">Email</label><textarea id="body">${esc(r.body||'')}</textarea>
+ <div class="act" style="margin:12px 0 0"><button class="btn pri" id="cpB">Copy email</button><button class="btn" id="cpS">Copy subject</button><a class="btn" id="gm" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/">Open Gmail</a></div>
+ </div></section>`}
+const SC=(scope,label)=>`<a class="btn sc" href="https://claude.ai/new" target="_blank" rel="noopener" data-sc="${scope}" title="Copies the context, then opens a new Claude chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>${label||'Send to Claude'}</a>`;
+const noteBox=n=>`<section class="note"><div class="shd"><h3>Your note</h3>${SC('lead')}</div><textarea id="note" rows="3" placeholder="Anything to remember">${esc(n||'')}</textarea><div class="act"><button class="btn" id="saveNote">Save note</button></div></section>`;
+function syncGm(){const g=$('gm'),f=$('from');if(g&&f){g.href='https://mail.google.com/mail/u/?authuser='+encodeURIComponent(f.value)+'#inbox';g.textContent='Open Gmail ('+f.value.split('@')[0]+'@)'}}
+async function save(id,patch){
+ const cur={...(state[id]||{}),...patch,at:new Date().toISOString()};
+ for(const k in cur)if(cur[k]===undefined||cur[k]===null)delete cur[k];
+ state[id]=cur;try{localStorage.setItem('hk-desk',JSON.stringify(state))}catch(e){}
+ if(db){try{await db.doc('state/'+id).set(cur)}catch(e){toast('Saved on this device only')}}
+}
+async function resetKeys(id,keys){const cur={...(state[id]||{})};for(const k of keys)delete cur[k];state[id]=cur;try{localStorage.setItem('hk-desk',JSON.stringify(state))}catch(e){}if(db){try{await db.doc('state/'+id).set({...cur,at:new Date().toISOString()})}catch(e){}}}
+function context(id){
+ const c=convOf(id),l=L.find(x=>x.id===id),st=state[id]||{};
+ let t='';
+ if(c)t+=`CONVERSATION with ${c.name} (${c.who}). Priority ${c.pri}. Channel ${c.inbox}. Deal stage: ${DEAL[dealOf(c)]}. Whose move: ${MOVES[moveOf(c)]}.
+Next action: ${nextOf(c)}. ${c.why||''}
+Their email: ${c.email||'unknown'}
+Messages, oldest first:
+${[...c.msgs,...(st.log||[])].sort((a,b)=>a.at.localeCompare(b.at)).map(m=>`[${m.at}] ${m.who==='us'?'HATKEYY':m.who==='them'?'THEM':'NOTE'} (${m.ch}): ${m.text}`).join('\n')}
+`;
+ if(l)t+=`
+LEAD #${l.id}: ${l.lead}
+What they need: ${l.need}
+Fit: ${l.fit}. Priority: ${l.pri}. Channel: ${l.via}. Contact: ${l.contact}
+${l.todo?'To-do: '+l.todo:''} ${l.ctx||''}
+Tracker history:
+${(l.notes||'').slice(-3000)}
+Our first message as drafted:
+${(l.draft||'').slice(0,2200)}`;
+ if(st.note)t+=`\nSarthak's note: ${st.note}`;
+ return t;
+}
+async function gen(){
+ if(!sel)return;if(!sample){$('gst').textContent='';return}
+ const k=KINDS.find(x=>x.k===kind),from=$('from').value,ask=$('ask').value.trim();
+ const prompt=`${BRAND}\n\nTASK: ${k.p}\nIt is sent from ${from}. Today is ${today()}.\n${ask?'Extra instruction from Sarthak: '+ask:''}\n\nCONTEXT\n${context(sel)}\n\nReturn ONLY JSON: {"subject":"...","body":"..."}. For a reply in an existing email thread use "Re: " plus the original subject if known. The body is the full plain-text email including the sign-off.`;
+ $('gen').disabled=true;$('gst').textContent='Claude is writing…';
+ try{
+  const r=await sample(prompt,{modelTier:'default',cache:false,onText:({text})=>{$('gst').textContent='Claude is writing… '+text.length+' characters'}});
+  const t=r.text.trim();let o;try{o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){o={subject:'',body:t}}
+  o.body=String(o.body||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'');
+  $('subj').value=o.subject||'';$('body').value=o.body;
+  await save(sel,{reply:{subject:$('subj').value,body:$('body').value,from,kind}});
+  $('gst').textContent='Draft ready. Edit it, copy it, and send from '+from+'.';$('gen').textContent='Write another version';
+ }catch(e){$('gst').textContent=e?.code==='not_granted'?'Claude replies were not allowed for this page.':e?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Couldn\'t write a reply: '+(e?.message||'error')}
+ finally{$('gen').disabled=false}
+}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy failed, select the text instead')}}
+function render(full){drawTop();if(full){view==='conversations'?convTools():leadTools()}view==='conversations'?convList():leadList();view==='conversations'?convDetail():leadDetail()}
+function setView(v,keepSel){view=v;if(!keepSel)sel=null;document.body.classList.remove('open');
+ if(!keepSel&&v==='conversations'&&window.innerWidth>860){const f=C.filter(c=>moveOf(c)==='you').sort((a,b)=>urg(a)-urg(b)||prO[a.pri]-prO[b.pri]);if(f[0])sel=f[0].id}
+ render(true)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='leads'||h==='conversations')setView(h,!!pending);pending=null});
+let pending=null;
+function convFiltered(){const q=cf.q.toLowerCase();return C.filter(c=>(cf.move==='all'||moveOf(c)===cf.move)&&(!cf.pri||c.pri===cf.pri)&&(!cf.inbox||c.inbox===cf.inbox)&&(cf.deal===''||String(dealOf(c))===cf.deal)&&(!q||(c.name+' '+c.who+' '+c.next+' '+c.msgs.map(m=>m.text).join(' ')).toLowerCase().includes(q))).sort((a,b)=>urg(a)-urg(b)||prO[a.pri]-prO[b.pri])}
+function leadFiltered(){const q=lf.q.toLowerCase();return L.filter(l=>(lf.stage==='all'||stOf(l)===lf.stage)&&(!lf.pri||l.pri===lf.pri)&&(lf.deal===''||String(leadDeal(l))===lf.deal)&&(!q||(l.lead+' '+l.need+' '+l.contact+' '+l.id).toLowerCase().includes(q)))}
+function scText(scope){
+ const head=`I'm Sarthak Raut, founder of Hatkeyy Studio. I'm working from my lead desk and need help with something more complex. Here is the context. My request is at the end.\n\nBRAND AND RULES\n${BRAND}\n\nToday: ${today()}\n\n`;
+ let body='';
+ if(scope==='list'){
+  if(view==='conversations'){const f=convFiltered();body=`CONVERSATIONS (${MOVES[cf.move]||'All'}, ${f.length}), most urgent first:\n`+f.map(c=>`- ${c.name} (${c.who}). ${c.pri} priority, ${c.inbox}. Deal stage: ${DEAL[dealOf(c)]}. ${MOVES[moveOf(c)]}. ${waitTxt(c)}. Next: ${nextOf(c)}.${dueOf(c)?' Due '+dueOf(c)+'.':''} Last message: ${(c.msgs[c.msgs.length-1]||{}).text||''}`).join('\n')}
+  else{const f=leadFiltered().slice(0,120);body=`LEADS (${lf.stage==='all'?'all stages':SN[lf.stage]?.n}, ${f.length} shown):\n`+f.map(l=>`- #${l.id} ${l.lead}. Needs: ${l.need}. ${l.pri} priority. Pipeline: ${SN[stOf(l)]?.n}. Deal: ${DEAL[leadDeal(l)]}. Channel: ${l.via}. Contact: ${l.contact}. Last sent: ${l.lastSent||'never'}.`).join('\n')}
+ } else if(scope==='write'&&sel){
+  const k=KINDS.find(x=>x.k===kind),from=$('from').value,ask=$('ask').value.trim();
+  return `${BRAND}\n\nTASK: ${k.p}\nIt is sent from ${from}. Today is ${today()}.\n${ask?'Extra instruction from Sarthak: '+ask+'\n':''}\nCONTEXT\n${context(sel)}\n\nGive me the subject line, then the full plain-text email with the sign-off. Then offer one shorter alternative.`;
+ } else if(sel){
+  body=context(sel);
+  if(scope==='draft'){const s=$('subj')?.value,bd=$('body')?.value;body+=`\n\nMY CURRENT DRAFT (from ${$('from')?.value})\nSubject: ${s||''}\n${bd||'(empty)'}`}
+ }
+ return head+body+`\n\nMY REQUEST:\n`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;
+ if(b.dataset.sc){const t=scText(b.dataset.sc);try{navigator.clipboard.writeText(t).then(()=>toast('Context copied. Paste it into the new Claude chat, then add your request.'),()=>toast('Couldn\'t copy. Opening Claude anyway.'))}catch(x){toast('Couldn\'t copy. Opening Claude anyway.')}return}
+ if(b.dataset.open){pending=b.dataset.open;sel=b.dataset.open;if(location.hash==='#conversations'){e.preventDefault();setView('conversations',true)}return}
+ if(b.dataset.move){cf.move=b.dataset.move;render(true);return}
+ if(b.dataset.ls){lf.stage=b.dataset.ls;shown=80;render(true);return}
+ if(b.dataset.c){sel=b.dataset.c;document.body.classList.add('open');convList();convDetail();window.scrollTo({top:0});return}
+ if(b.dataset.l){sel=b.dataset.l;document.body.classList.add('open');leadList();leadDetail();window.scrollTo({top:0});return}
+ if(b.id==='more'){shown+=80;leadList();return}
+ if(b.id==='back'){document.body.classList.remove('open');sel=null;render(false);return}
+ const c=convOf(sel),now=new Date();const stamp=today()+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
+ if(b.id==='replied'){const log=[...(state[sel]?.log||[]),{at:stamp,who:'us',ch:'Email',text:'Replied (marked on the desk).'}];save(sel,{move:'them',lastAt:stamp,lastFrom:'us',log,next:'Wait for their reply'});toast('Moved to their move');render(true);return}
+ if(b.id==='theyReplied'){const log=[...(state[sel]?.log||[]),{at:stamp,who:'them',ch:'Email',text:'They replied (marked on the desk). Check the inbox for details.'}];save(sel,{move:'you',lastAt:stamp,lastFrom:'them',log,next:'Read and answer their reply'});toast('Moved to your move');render(true);return}
+ if(b.id==='closeC'){save(sel,{move:'closed',deal:6});toast('Closed');render(true);return}
+ if(b.id==='reopen'){save(sel,{move:'you',deal:c?.deal===6?3:c?.deal});toast('Reopened');render(true);return}
+ if(b.id==='undoC'){resetKeys(sel,['move','deal','due','lastAt','lastFrom','next','log']).then(()=>{toast('Changes reset');render(true)});return}
+ if(b.id==='undoL'){resetKeys(sel,['stage','deal']).then(()=>{toast('Changes reset');render(true)});return}
+ if(b.dataset.k){kind=b.dataset.k;document.querySelectorAll('#kinds button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===kind));return}
+ if(b.id==='gen'){gen();return}
+ if(b.id==='cpB'){copy($('body').value,'Email copied');save(sel,{reply:{subject:$('subj').value,body:$('body').value,from:$('from').value,kind}});return}
+ if(b.id==='cpS'){copy($('subj').value,'Subject copied');return}
+ if(b.dataset.copy){copy(b.dataset.copy,'Address copied');return}
+ if(b.id==='saveNote'){save(sel,{note:$('note').value.trim()||undefined});toast('Note saved');return}
+});
+document.addEventListener('change',e=>{const t=e.target,id=t.id;
+ if(id==='cSort'){cf.sort=t.value;convList()}else if(id==='cPri'){cf.pri=t.value;convList()}else if(id==='cInbox'){cf.inbox=t.value;convList()}else if(id==='cDeal'){cf.deal=t.value;convList()}
+ else if(id==='lStage'){lf.stage=t.value;shown=80;render(true)}else if(id==='lPri'){lf.pri=t.value;shown=80;leadList()}else if(id==='lDeal'){lf.deal=t.value;shown=80;leadList()}
+ else if(id==='dealSel'){const v=+t.value;save(sel,{deal:v,move:v===6?'closed':(moveOf(convOf(sel))==='closed'?'you':undefined)});toast('Stage: '+DEAL[v]);render(true)}
+ else if(id==='dueIn'){save(sel,{due:t.value||''});toast(t.value?'Due '+fmt(t.value):'Due date cleared');render(false)}
+ else if(id==='mvsel'){save(sel,{stage:t.value});toast('Moved to '+SN[t.value].n);render(true)}
+ else if(id==='ldeal'){save(sel,{deal:+t.value});toast('Deal: '+DEAL[+t.value]);render(false)}
+ else if(id==='from')syncGm();
+});
+document.addEventListener('input',e=>{if(e.target.id==='body'||e.target.id==='subj'){clearTimeout(window.__dt);window.__dt=setTimeout(()=>sel&&save(sel,{reply:{subject:$('subj').value,body:$('body').value,from:$('from').value,kind}}),600)}if(e.target.id==='cQ'){cf.q=e.target.value;convList()}if(e.target.id==='lQ'){lf.q=e.target.value;shown=80;leadList()}});
+try{state=JSON.parse(localStorage.getItem('hk-desk')||'{}')||{}}catch(e){state={}}
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function unlock(pw){
+ const raw=(await (await fetch('data.enc',{cache:'no-store'})).text()).trim().split('.');
+ const [ver,iter,salt,iv,ct]=raw;
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(salt),iterations:+iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(iv)},key,b64(ct));
+ const txt=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ return JSON.parse(txt);
+}
+async function start(pw,remember){
+ $('go').disabled=true;$('gerr').textContent='Unlocking…';
+ try{
+  const d=await unlock(pw);
+  L=d.leads;C=d.conversations;updated=d.updated;
+  try{remember?localStorage.setItem('hk-pw',pw):localStorage.removeItem('hk-pw');sessionStorage.setItem('hk-pw',pw)}catch(e){}
+  $('gate').remove();
+  $('sub').textContent=`Hatkeyy Studio · updated ${updated} · your changes are saved in this browser`;
+  const h=location.hash.slice(1);setView(h==='leads'?'leads':'conversations');
+ }catch(e){$('gerr').textContent='Wrong password.';$('go').disabled=false;try{localStorage.removeItem('hk-pw')}catch(x){}}
+}
+$('gf').addEventListener('submit',e=>{e.preventDefault();start($('pw').value,$('rem').checked)});
+{let saved=null;try{saved=sessionStorage.getItem('hk-pw')||localStorage.getItem('hk-pw')}catch(e){}if(saved)start(saved,!!localStorage.getItem('hk-pw'));else $('pw').focus()}
+}
+</script>
+</body>
+</html>
